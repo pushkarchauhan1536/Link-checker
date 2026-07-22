@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔍 Scan Result</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0a0e17;
+    background-image: radial-gradient(circle at 30% 40%, #1a1f2e 0%, #0a0e17 90%);
+    padding: 20px;
+  }
+
+  .card {
+    background: rgba(20, 28, 45, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 180, 0, 0.15);
+    border-radius: 24px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    max-width: 560px;
+    width: 100%;
+    padding: 40px 36px;
+    animation: fadeUp 0.6s ease-out;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-icon {
+    font-size: 56px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .verdict {
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .verdict-safe {
+    color: #00e676;
+  }
+
+  .verdict-danger {
+    color: #ff1744;
+  }
+
+  .verdict-trusted {
+    color: #ffb300;
+  }
+
+  .sub-verdict {
+    text-align: center;
+    color: #8899bb;
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .info-row {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    word-break: break-all;
+  }
+
+  .info-row .label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7a8aa8;
+    margin-bottom: 4px;
+  }
+
+  .info-row .value {
+    color: #eef4ff;
+    font-size: 14px;
+  }
+
+  .reasons-title {
+    margin: 20px 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #99aacd;
+  }
+
+  ul.reasons {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+  }
+
+  ul.reasons li {
+    background: rgba(255, 23, 68, 0.08);
+    border-left: 4px solid #ff1744;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13.5px;
+    color: #ff9090;
+  }
+
+  .vt-box {
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 13.5px;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 4px solid #ffb300;
+  }
+
+  .vt-box .label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #7a8aa8;
+    margin-bottom: 4px;
+  }
+
+  .vt-stats {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 12px;
+    flex-wrap: wrap;
+    color: #8899bb;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .actions form { flex: 1; }
+
+  .btn-back {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    color: #eef4ff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-back:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .btn-back:active {
+    transform: scale(0.98);
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <!-- Icon based on verdict -->
+    <div class="result-icon">
+      {% if is_trusted %}
+        🛡️
+      {% elif not is_dangerous %}
+        ✅
+      {% else %}
+        ⚠️
+      {% endif %}
+    </div>
+
+    <div class="verdict
+      {% if is_trusted %}verdict-trusted
+      {% elif not is_dangerous %}verdict-safe
+      {% else %}verdict-danger{% endif %}">
+      {% if is_trusted %}
+        Trusted Domain
+      {% elif not is_dangerous %}
+        Link Appears Safe
+      {% else %}
+        Link Looks Dangerous
+      {% endif %}
+    </div>
+
+    <div class="sub-verdict">
+      {% if is_trusted %}
+        This domain is on our trusted list – no threats expected.
+      {% elif not is_dangerous %}
+        No malicious patterns or threats detected.
+      {% else %}
+        We found {{ reasons|length }} reason(s) to be cautious.
+      {% endif %}
+    </div>
+
+    <div class="info-row">
+      <span class="label">Checked URL</span>
+      <span class="value">{{ link }}</span>
+    </div>
+
+    {% if reasons and not is_trusted %}
+      <div class="reasons-title">Why it was flagged:</div>
+      <ul class="reasons">
+        {% for reason in reasons %}
+        <li>{{ reason }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if vt_result %}
+      <div class="vt-box">
+        <span class="label">VirusTotal Scan</span>
+        <div style="color: #eef4ff;">
+          {{ vt_result.status }}
+          {% if vt_result.error %}
+            <span style="color: #ff9090; font-size: 12px;">— {{ vt_result.error }}</span>
+          {% endif %}
+        </div>
+        {% if vt_result.available and not vt_result.submitted %}
+          <div class="vt-stats">
+            <span>🔴 Malicious: {{ vt_result.malicious }}</span>
+            <span>🟡 Suspicious: {{ vt_result.suspicious }}</span>
+            <span>🟢 Harmless: {{ vt_result.harmless }}</span>
+            <span>⚪ Undetected: {{ vt_result.undetected }}</span>
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="actions">
+      <form action="/" method="GET">
+        <button type="submit" class="btn-back">← Check Another Link</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
